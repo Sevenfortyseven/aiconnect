@@ -16,6 +16,7 @@ import { MicButton, useVoiceAvailable } from './dictation/MicButton.tsx';
 import { useDictation } from './dictation/useDictation.ts';
 import { SendIcon } from './icons.tsx';
 import { useActionAttribute } from './moduleAnalytics.ts';
+import { isSendKey } from './sendKey.ts';
 
 export interface ComposerProps {
   busy: boolean;
@@ -90,7 +91,7 @@ function useQuestionText({ busy, onSend, fieldRef, attachments }: QuestionTextOp
       submit();
     },
     onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => {
-      if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      if (isSendKey(event.nativeEvent)) {
         event.preventDefault();
         submit();
       }
