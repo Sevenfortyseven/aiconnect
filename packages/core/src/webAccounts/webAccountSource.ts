@@ -308,7 +308,11 @@ export class WebAccountSource {
     return this.attempt.controller.signal;
   }
 
+  // A sign in that fails keeps no popup: one that never reached the provider, as on a page without Web Crypto,
+  // would stay open and blank, and one that expired would stay on the provider's page with no page waiting
+  // for its answer. A popup that brought its answer back has closed itself by then.
   private fail(failure: WebSignInFailure): void {
+    this.attempt?.popup?.close();
     this.pending?.stop();
     this.pending = null;
     this.signingIn = null;
