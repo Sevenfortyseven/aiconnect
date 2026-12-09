@@ -107,7 +107,10 @@ export function walletRouteOf(signals: BrowserSignals, pageUrl: string): WalletR
     const browser = browserOf(signals);
     return { kind: 'install', browser, url: walletInstallUrl(browser) };
   }
-  if (ios.safari) {
+  // Brave on an iPhone sends Safari's exact user agent to the sites on its exceptions list and to a visitor
+  // who chose its masked user agent, and still defines `navigator.brave`. It takes no Safari extension, so it
+  // hands the page over as the other iPhone browsers do.
+  if (ios.safari && !signals.brave) {
     return { kind: 'iphoneSafari', appUrl: walletInstallUrl('safari') };
   }
   const safariUrl = ios.version >= SAFARI_SCHEME_SINCE ? safariLink(pageUrl) : null;

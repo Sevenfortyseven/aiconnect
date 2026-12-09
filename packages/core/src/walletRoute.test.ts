@@ -54,6 +54,22 @@ test('Chrome, Firefox and Edge on iOS 17 hand the page to Safari or to the app',
   }
 });
 
+test('Brave on an iPhone hands the page over, also when it sends Safari\'s own user agent', () => {
+  const handOver = {
+    kind: 'iphoneBrowser',
+    safariUrl: 'x-safari-https://shop.example/books?q=sea&lang=fr#top',
+    appUrl: APP_URL,
+  };
+  // Brave's default user agent names it; its masked one is Safari's, and only `navigator.brave` tells it apart.
+  const named = `${IPHONE_17} Brave/1 Mobile/15E148 Safari/604.1`;
+  for (const userAgent of [named, SAFARI_17]) {
+    assert.deepEqual(walletRouteOf(signals(userAgent, { brave: true }), PAGE), handOver, userAgent);
+  }
+  // An iPad's Brave in desktop mode sends a Mac's Safari user agent, with no iPadOS version to read.
+  const ipadAsMac = signals(`${MAC} Version/17.4 Safari/605.1.15`, { brave: true, touchPoints: 5 });
+  assert.deepEqual(walletRouteOf(ipadAsMac, PAGE), { kind: 'iphoneBrowser', safariUrl: null, appUrl: APP_URL });
+});
+
 test('before iOS 17, which has no Safari scheme, another browser hands the page to the app only', () => {
   const route = walletRouteOf(signals(CHROME_IOS_16), PAGE);
   assert.deepEqual(route, { kind: 'iphoneBrowser', safariUrl: null, appUrl: APP_URL });
