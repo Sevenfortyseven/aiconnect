@@ -8,6 +8,7 @@ import type { ChangeEvent, ClipboardEvent, FormEvent, KeyboardEvent, RefObject }
 import type { Dictation, ReadableParts } from '@tensorpass/aiconnect';
 import type { PreparedAttachment } from '@tensorpass/aiconnect/attachments';
 import { useModuleCopy } from '../../ModuleCopyContext.ts';
+import { isImeKey } from '../inputMethod.ts';
 import { AttachButton } from './attachments/AttachButton.tsx';
 import { ComposerAttachments } from './attachments/AttachmentRows.tsx';
 import type { Attachments } from './attachments/useAttachments.ts';
@@ -16,7 +17,6 @@ import { MicButton, useVoiceAvailable } from './dictation/MicButton.tsx';
 import { useDictation } from './dictation/useDictation.ts';
 import { SendIcon } from './icons.tsx';
 import { useActionAttribute } from './moduleAnalytics.ts';
-import { isSendKey } from './sendKey.ts';
 
 export interface ComposerProps {
   busy: boolean;
@@ -91,7 +91,8 @@ function useQuestionText({ busy, onSend, fieldRef, attachments }: QuestionTextOp
       submit();
     },
     onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => {
-      if (isSendKey(event.nativeEvent)) {
+      // Shift and Enter add a line, and an input method's Enter confirms the word being written.
+      if (event.key === 'Enter' && !event.shiftKey && !isImeKey(event.nativeEvent)) {
         event.preventDefault();
         submit();
       }
